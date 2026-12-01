@@ -1,11 +1,11 @@
 """
 ================================================================================
-G2CRM Annual Exceedance Probability (AEP) Hazard Curve Generator
+G2CRM Annual Exceedance Rate (AER) Hazard Curve Generator
 ================================================================================
 
 Overview:
     This script processes G2CRM storm detail output data to calculate empirical
-    Annual Exceedance Probability (AEP) and return period hazard curves for:
+    Annual Exceedance Rate (AER) and return period hazard curves for:
       1. Total Water Level (with tides)
       2. Storm Surge Contribution (without tides)
 
@@ -27,11 +27,11 @@ How to Run:
          - `PSE_FILTER_ID`: Filter by a specific Protective System Element ID (e.g., 'BH04').
          - `LIFECYCLE_YEARS`: Number of simulated years per lifecycle iteration (default: 100).
     3. Execute the script from the command line:
-        $ python create_aep_from_g2crm.py
+        $ python create_ae_rfrom_g2crm.py
 
 Outputs:
-    - output/output.csv: Calculated AEP, return periods, and peak water levels.
-    - output/aep_hazard_curve.png: Semi-log hazard curve plot figure.
+    - output/output.csv: Calculated AER, return periods, and peak water levels.
+    - output/aer_hazard_curve.png: Semi-log hazard curve plot figure.
 ================================================================================
 """
 
@@ -82,7 +82,7 @@ def load_max_water_levels(
 def calculate_hazard_curve(
     df_peaks: pd.DataFrame, num_years_per_iter: int = 100
 ) -> pd.DataFrame:
-    """Calculate empirical return periods and AEP hazard curves for both scenarios.
+    """Calculate empirical return periods and AER hazard curves for both scenarios.
 
     Returns DataFrame ordered from smallest to largest return period.
     """
@@ -106,7 +106,7 @@ def calculate_hazard_curve(
         }
     )
 
-    # Reverse order so output starts at smallest return period (highest AEP)
+    # Reverse order so output starts at smallest return period (highest AER)
     hazard_df = hazard_df.iloc[::-1].reset_index(drop=True)
 
     return hazard_df
@@ -114,10 +114,10 @@ def calculate_hazard_curve(
 
 def plot_hazard_curve(
     hazard_df: pd.DataFrame,
-    title: str = "AEP Hazard Curve",
+    title: str = "AER Hazard Curve",
     output_png: Path | None = None,
 ) -> None:
-    """Plot both AEP hazard curves on a semi-log scale."""
+    """Plot both AER hazard curves on a semi-log scale."""
     fig, ax = plt.subplots(figsize=(7, 5))
 
     # Plot both curves
@@ -137,14 +137,14 @@ def plot_hazard_curve(
         label="Without Tides (Storm Surge Only)",
     )
 
-    ax.set_xlabel("Annual Exceedance Probability (AEP)")
+    ax.set_xlabel("Annual Exceedance Rate (AER)")
     ax.set_ylabel("Water Level (ft; msl)")
     ax.set_xscale("log")
 
     # Invert x-axis so low-frequency (extreme) events remain on the right
     ax.invert_xaxis()
 
-    # Define standard AEP tick marks corresponding to 2-yr up to 5000-yr events
+    # Define standard AER tick marks corresponding to 2-yr up to 5000-yr events
     ticks = [0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001, 0.0002]
     ax.set_xticks(ticks)
     ax.set_xticklabels([str(t) for t in ticks])
@@ -183,10 +183,10 @@ def main():
     print(f"Saved hazard curve data to: {csv_out}")
 
     # Plot & save figure
-    fig_out = OUTPUT_DIR / "aep_hazard_curve.png"
+    fig_out = OUTPUT_DIR / "aer_hazard_curve.png"
     plot_hazard_curve(
         hazard_df=hazard_df,
-        title=f"G2CRM AEP Curve ({PSE_FILTER_ID or 'All PSEs'})",
+        title=f"G2CRM AER Curve ({PSE_FILTER_ID or 'All PSEs'})",
         output_png=fig_out,
     )
     plt.show()
