@@ -1,8 +1,8 @@
-# G2CRM Annual Exceedance Probability (AEP) Hazard Curve Generator
+# G2CRM Annual Exceedance Rate (AER) Hazard Curve Generator
 
 ## Overview
 
-This script processes G2CRM storm detail output data to calculate empirical Annual Exceedance Probability (AEP) and return period hazard curves for:
+This script processes G2CRM storm detail output data to calculate empirical Annual Exceedance Rate (AER) and return period hazard curves for:
 
 1.  Total Water Level (with tides)
 2.  Storm Surge Contribution (without tides)
